@@ -2,8 +2,16 @@ import csv
 
 def main():
     print("Welcome to the Hogwarts Student Bank Managament System\nTo start, type a number corresponding to the options below:")
-    print(f"1 - View Student\n2 - Search Students\n3 - Add Students\n4 - Remove Students\n5 - Deposit Money\n6 - Transfer Money\n7 - Quit")
-    select = int(input())
+    print(f"1 - View Student\n2 - Search Students\n3 - Add Students\n4 - Remove Students\n5 - Deposit Money\n6 - Transfer Money")
+    while True:
+        try:
+            select = int(input())
+            if select in (1,2,3,4,5,6):
+                break
+            else:
+                print("Please enter from one of the numbers.")
+        except ValueError:
+            print("Please enter from one of the numbers.")
     match select:
         case 1:
             view_student()
@@ -17,8 +25,6 @@ def main():
             deposit_money()
         case 6:
             transfer_money()
-        case 7:
-            quit()
 
 def view_student():
     name_length = []
@@ -33,7 +39,7 @@ def view_student():
             print(f"{row["name"]:<{max(name_length) + 1}}{row["house"]}")
 
 def search_student():
-    student_search = input("Name of student: ")
+    student_search = input("Name of student: ").lower()
     found = False
     with open("Students.csv", "r") as file:
         reader = csv.DictReader(file)
@@ -47,11 +53,18 @@ def search_student():
         
 
 def add_student():
-    with open("Students.csv", "a", newline="") as file:
-        w = csv.writer(file)
-        student_name = (input("Student Name: "))
-        student_house = (input("Student House: "))
-        w.writerow([student_name, student_house])
+    houses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"]
+    house = False
+    student_name = (input("Student Name: "))
+    student_house = (input("Student House: ")).lower()
+    for row in houses:
+        if student_house == row:
+            with open("Students.csv", "a", newline="") as file:
+                w = csv.writer(file)
+                w.writerow([student_name, student_house])
+            house = True
+    if house == False:
+        print("House not found.")
 
 students = []
 
