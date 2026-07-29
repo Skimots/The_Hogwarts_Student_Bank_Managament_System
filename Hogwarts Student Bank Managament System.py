@@ -1,8 +1,16 @@
 import csv
 
 def main():
-    print("Welcome to the Hogwarts Student Bank Managament System\nTo start, type a number corresponding to the options below:")
-    print(f"1 - View Student\n2 - Search Students\n3 - Add Students\n4 - Remove Students\n5 - Deposit Money\n6 - Transfer Money")
+    print(
+    "Welcome to the Hogwarts Student Bank Managament System\n"
+    "To start, type a number corresponding to the options below:\n"
+    "1 - View Student\n"
+    "2 - Search Students\n"
+    "3 - Add Students\n"
+    "4 - Remove Students\n"
+    "5 - Deposit Money\n"
+    "6 - Transfer Money"
+)
     while True:
         try:
             select = int(input())
@@ -16,7 +24,7 @@ def main():
         case 1:
             view_student()
         case 2:
-            search_student()
+            search()
         case 3:
             add_student()
         case 4:
@@ -38,24 +46,43 @@ def view_student():
         for row in sorted(student_view_list, key=lambda row: row["name"]):
             print(f"{row["name"]:<{max(name_length) + 1}}{row["house"]}")
 
-def search_student():
-    student_search = input("Name of student: ").lower()
-    found = False
+def search():
+    print("Search by:\n"
+          "1 - Student\n"
+          "2 - House")
+    while True:
+            try:
+                select = int(input())
+                if select in (1,2):
+                    break
+                else:
+                    print("Please enter from one of the numbers.")
+            except ValueError:
+                print("Please enter from one of the numbers.")
+    match select:
+            case 1:    
+                category = input("Name of student: ").lower()
+            case 2:
+                category = input("Name of house: ").lower()
     with open("Students.csv", "r") as file:
         reader = csv.DictReader(file)
-        student_search_list = list(reader)
-        for row in student_search_list:
-            if student_search in row["name"]:
-                print(f"Name: {row["name"]}\nHouse: {row["house"]}")
+        search_list = list(reader)
+        found = False
+        if select == 1:    
+            choice = "name"
+        else:
+            choice = "house"
+        for row in sorted(search_list, key=lambda row: row["name"]):
+            if category in row[choice]:
+                print(f"Name: {row["name"].title()}\nHouse: {row["house"].title()}")
                 found = True
         if found == False:
-            print("Student not found.")
-        
+            print("Not found.")
 
 def add_student():
+    student_name = (input("Student Name: "))
     houses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"]
     house = False
-    student_name = (input("Student Name: "))
     student_house = (input("Student House: ")).lower()
     for row in houses:
         if student_house == row:
@@ -66,21 +93,30 @@ def add_student():
     if house == False:
         print("House not found.")
 
-students = []
-
 def remove_student():
+    students = []
+    name_length = []
     with open("Students.csv", "r") as file:
-        reader = csv.reader(file)
-        for i, row in enumerate(reader):
-            print(f"{i} {row[0]:<7}{row[1]}")
-    with open("Students.csv", "r") as file:
-        reader = csv.reader(file)
-        for i in reader:
+        reader = csv.DictReader(file)
+        student_view_list = list(reader)
+        for row in student_view_list:
+            name_length.append(len(row["name"]))
+        fieldnames = reader.fieldnames
+        print(f"{'':2}{fieldnames[0].capitalize():<{max(name_length) + 1}}{fieldnames[1].capitalize()}")
+        for row in enumerate(sorted(student_view_list, key=lambda row: row["name"]), start=1):
+            print(f"{row[0]} {row[1]["name"]:<{max(name_length) + 1}}{row[1]["house"]}")
+        for i in sorted(student_view_list, key=lambda row: row["name"]):
             students.append(i)
-        remove_select = int(input("Enter number to remove: "))
-        students.remove(students[remove_select])
+        while True:
+            remove_select = int(input("Enter number to remove: "))
+            if remove_select <= 0:
+                print("Number outside of range.")
+            else: 
+                break
+        students.remove(students[remove_select - 1])
         with open("Students.csv", "w",  newline="") as file:
-            writer = csv.writer(file)
+            writer = csv.DictWriter(file, fieldnames)
+            writer.writeheader()
             for row in students:
                 writer.writerow(row)
 
@@ -196,4 +232,4 @@ def transfer_money():
                 break
         
 if __name__ == "__main__":
-    main()
+    remove_student()

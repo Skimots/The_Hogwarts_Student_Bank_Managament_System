@@ -1,2 +1,3 @@
 
-        reader = csv.reader(file)
+            for row in students:
+                writer.writerow(row)
