@@ -48,7 +48,7 @@ def main():
 )
     while True:
         try:
-            select = int(input()).strip()
+            select = int(input().strip())
             if select in (1,2,3,4,5,6):
                 break
             else:
@@ -124,7 +124,7 @@ def add_student():
             house = True
             with open("Students.csv", "a", newline="") as file:
                 w = csv.writer(file)
-                w.writerow([student_name, student_house])
+                w.writerow([student_name, student_house,0, 0, 0])
     if house == False:
         print("House not found.")
 
@@ -195,57 +195,63 @@ def deposit_money():
                 break
 
 def transfer_money():
+    currencies = ["galleons", "sickles", "knuts"]
+    currencies_amount = {}
     giver = input("Enter student to give: ").lower().strip()
+    receiver = input("Enter student to receive: ").lower().strip()
     with open("Students.csv", "r") as file:
         reader = csv.DictReader(file)
         student_search_list = list(reader)
-        for row in student_search_list:
-            if giver == row["name"]:
-                int_amount = Vault(row["galleons"], row["sickles"], row["knuts"])
-                print(f"Student's Balance:\nGalleons: {row["galleons"]}\nSickles: {row["sickles"]}\nKnuts: {row["knuts"]}\n"
+        flag = False
+        for giver_row in student_search_list:
+            if giver == giver_row["name"]:
+                flag = True
+                int_amount = Vault(giver_row["galleons"], giver_row["sickles"], giver_row["knuts"])
+                print(f"Student's Balance:\nGalleons: {giver_row["galleons"]}\nSickles: {giver_row["sickles"]}\nKnuts: {giver_row["knuts"]}\n"
                       "Enter your amount to transfer:")
-                while True:
-                    try:
-                        galleons = int(input("Galleons: ").strip())
-                        break
-                    except ValueError:
-                        print("Input valid amount.")
-                while True:
-                    try:
-                        sickles = int(input("Sickles: ").strip())
-                        break
-                    except ValueError:
-                        print("Input valid amount.")
-                while True:
-                    try:
-                        knuts = int(input("Knuts: ").strip())
-                        break
-                    except ValueError:
-                        print("Input valid amount.")
-                transfer_amount = Vault(galleons, sickles, knuts)
+                for currency_type in currencies:
+                    while True:
+                        try:
+                            amount = int(input(f"{currency_type}: ").strip())
+                            if amount < 0:
+                                print("Enter a positive amount.")
+                                continue
+                            currencies_amount[currency_type] = amount
+                            break
+                        except ValueError:
+                            print("Input a valid number.")
+                transfer_amount = Vault(currencies_amount["galleons"], currencies_amount["sickles"], currencies_amount["knuts"])
                 if int_amount < transfer_amount:
-                    print("Error! The transfer amount is larger than the student's deposit.")
+                    print("Error. The transfer amount is larger than the student's deposit.")
                     break
-                else:
-                    receiver = input("Enter student to receive: ").lower().strip()
-                    deduct_amount = int_amount - transfer_amount
-                    row["galleons"] = deduct_amount.galleons
-                    row["sickles"] = deduct_amount.sickles
-                    row["knuts"] = deduct_amount.knuts
-                    print(f"Updated amount:\n{row["name"].capitalize()}\nGalleons: {row["galleons"]}\nSickles: {row["sickles"]}\nKnuts: {row["knuts"]}")
-            if receiver == row["name"]:
-                receiver_balance = Vault(row["galleons"], row["sickles"], row["knuts"])
-                receiver_amount = transfer_amount + receiver_balance
-                row["galleons"] = receiver_amount.galleons
-                row["sickles"] = receiver_amount.sickles
-                row["knuts"] = receiver_amount.knuts
-                print(f"{row["name"].capitalize()}\nGalleons: {row["galleons"]}\nSickles: {row["sickles"]}\nKnuts: {row["knuts"]}")
-    with open("Students.csv", "w",  newline="") as file:
-        fieldnames = ["name","house","galleons","sickles","knuts"]
-        writer = csv.DictWriter(file, fieldnames = fieldnames)
-        writer.writeheader()
-        writer.writerows(student_search_list)
+                deduct_amount = int_amount - transfer_amount
+                giver_row["galleons"] = deduct_amount.galleons
+                giver_row["sickles"] = deduct_amount.sickles
+                giver_row["knuts"] = deduct_amount.knuts
+                print(f"Updated amount:\n{giver_row["name"].capitalize()}\nGalleons: {giver_row["galleons"]}\nSickles: {giver_row["sickles"]}\nKnuts: {giver_row["knuts"]}")
+                receiver_found = False
+                for receiver_row in student_search_list:
+                    if receiver == receiver_row["name"]:
+                        receiver_found = True
+                        receiver_balance = Vault(receiver_row["galleons"], receiver_row["sickles"], receiver_row["knuts"])
+                        receiver_amount = transfer_amount + receiver_balance
+                        receiver_row["galleons"] = receiver_amount.galleons
+                        receiver_row["sickles"] = receiver_amount.sickles
+                        receiver_row["knuts"] = receiver_amount.knuts
+                        print(f"{receiver_row["name"].capitalize()}\nGalleons: {receiver_row["galleons"]}\nSickles: {receiver_row["sickles"]}\nKnuts: {receiver_row["knuts"]}")
+                        break
+                if receiver_found == False:
+                    print("Receiver doesn't exist.")
+                    break
+                with open("Students.csv", "w",  newline="") as file:
+                    fieldnames = ["name","house","galleons","sickles","knuts"]
+                    writer = csv.DictWriter(file, fieldnames = fieldnames)
+                    writer.writeheader()
+                    writer.writerows(student_search_list)
+                    break
+        if flag == False:
+            print("Giver doesn't exist.")
                 
 
 if __name__ == "__main__":
-    transfer_money()
+    main()
